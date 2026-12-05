@@ -1,0 +1,10 @@
+azure-ai-voicelive==1.2.0b4
+azure-ai-projects==2.0.0b4
+azure-identity>=1.19
+aiohttp>=3.9
+httpx<1
+openai<3
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
+pyyaml>=6.0

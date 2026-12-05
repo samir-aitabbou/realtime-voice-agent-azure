@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Realtime Voice Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b82f6'/><path d='M9 16v0M13 11v10M17 7v18M21 12v8M25 15v2' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M7 16v0M11 11v10M15 6v20M19 10v12M23 13v6M27 15.5v1" /></svg>
+      </div>
+      <div>
+        <h1>Realtime Voice Agent</h1>
+        <p>Azure Speech Voice Live · Microsoft Foundry Agent Service</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill" id="pill-mode">mode —</span>
+      <span class="pill" id="pill-auth">auth —</span>
+      <span class="pill rec" id="pill-rec" hidden><i></i>REC</span>
+      <span class="pill conn" id="pill-conn"><i></i><span>offline</span></span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <main class="layout">
+    <!-- Conversation -->
+    <section class="card stage-card">
+      <div class="stage">
+        <canvas id="orb" width="560" height="560" aria-hidden="true"></canvas>
+        <div class="state">
+          <div class="state-label" id="state-label">Ready to connect</div>
+          <div class="state-hint" id="state-hint">Start a session, then just talk. You can interrupt the agent at any time.</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="btn-session">
+          <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>
+          <span>Start session</span>
+        </button>
+        <button class="btn" id="btn-mute" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.7-1.3M19 11a7 7 0 0 1-1.1 3.8M5 11a7 7 0 0 0 11 5.7M12 18v3"/></svg>
+          <span>Mute</span>
+        </button>
+        <button class="btn" id="btn-interrupt" disabled>
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span>Stop answer</span>
+        </button>
+        <div class="meter" title="Microphone level"><div id="meter-fill"></div></div>
+      </div>
+
+      <div class="transcript-head">
+        <h2>Conversation</h2>
+        <span class="muted" id="transcript-count">no turns yet</span>
+      </div>
+      <div class="transcript" id="transcript">
+        <div class="empty">Your words and the agent's answers appear here, transcribed in real time.</div>
+      </div>
+    </section>
+
+    <!-- Side panel -->
+    <aside class="side">
+      <section class="card">
+        <div class="card-head"><h2>Session</h2><span class="muted mono" id="session-id"></span></div>
+        <dl class="kv" id="session-kv"></dl>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Metrics</h2></div>
+        <div class="tiles">
+          <div class="tile"><span class="v" id="m-latency">—</span><span class="k">First audio (last)</span></div>
+          <div class="tile"><span class="v" id="m-avg">—</span><span class="k">First audio (avg)</span></div>
+          <div class="tile"><span class="v" id="m-turns">0</span><span class="k">Turns</span></div>
+          <div class="tile"><span class="v" id="m-barge">0</span><span class="k">Barge-ins</span></div>
+        </div>
+        <p class="muted small" id="m-audio">Audio sent 0.0 s · received 0.0 s</p>
+      </section>
+
+      <section class="card events-card">
+        <div class="card-head">
+          <h2>Live events <span class="count" id="ev-count">0</span></h2>
+          <div class="ev-tools">
+            <span class="legend"><i class="dot client"></i>client → service</span>
+            <span class="legend"><i class="dot server"></i>service → client</span>
+            <label class="toggle"><input type="checkbox" id="ev-audio"> audio chunks</label>
+            <button class="link" id="ev-clear">Clear</button>
+          </div>
+        </div>
+        <ol class="events" id="events"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    Browser mic → AudioWorklet (PCM16 24 kHz) → FastAPI bridge → <span class="mono">wss://…/voice-live/realtime</span> → Foundry agent.
+    Credentials never leave the server.
+  </footer>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
